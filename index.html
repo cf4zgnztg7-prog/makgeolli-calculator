@@ -43,6 +43,20 @@ header {
   padding: 1rem 0 1.6rem;
 }
 
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.refresh-btn {
+  min-height: 2.35rem;
+  padding: .35rem .8rem;
+  font-size: .86rem;
+}
+
 .eyebrow {
   display: inline-block;
   background: #dbe9d6;
@@ -496,7 +510,10 @@ button:focus-visible,
 <body>
 <main>
   <header>
-    <span class="eyebrow">막걸리 배합 도구</span>
+    <div class="header-top">
+      <span class="eyebrow">막걸리 배합 도구</span>
+      <button type="button" class="secondary refresh-btn" id="refreshPage" aria-label="페이지 새로고침">↻ 새로고침</button>
+    </div>
     <h1>알코올 도수 계산기</h1>
     <p>단양주부터 오양주까지, 단계별 배합과 발효일을 기록하고 도수를 확인하세요.</p>
   </header>
@@ -586,7 +603,12 @@ button:focus-visible,
   <details id="dilution">
     <summary>물로 희석한 뒤의 도수 계산</summary>
     <section class="panel base" aria-labelledby="baseTitle">
-      <h2 id="baseTitle">희석 전 막걸리</h2>
+      <div class="brew-head">
+        <h2 id="baseTitle">희석 전 막걸리</h2>
+        <div class="brew-actions">
+          <button type="button" class="secondary" id="resetDilution">초기화</button>
+        </div>
+      </div>
       <div class="inputs">
         <div>
           <label for="volume">막걸리 양</label>
@@ -729,6 +751,14 @@ function calculate() {
 for (const id of ['volume', 'strength', 'water', 'goal']) {
   $(id).addEventListener('input', calculate);
 }
+$('refreshPage').addEventListener('click', () => window.location.reload());
+$('resetDilution').addEventListener('click', () => {
+  $('volume').value = '1000';
+  $('strength').value = '12';
+  $('water').value = '500';
+  $('goal').value = '6';
+  calculate();
+});
 calculate();
 
 /* --- 단계별 발효 도수 계산기 --- */
