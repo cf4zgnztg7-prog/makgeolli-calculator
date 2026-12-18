@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f6ef">
+<title>막걸리 알코올 도수 계산기</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6ef;--ink:#172d24;--quiet:#4c6457;--line:#cbd8cc;--leaf:#1c503b;--panel:#fff;--accent:#c5f287}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,sans-serif;word-break:keep-all}
+main{max-width:56rem;margin:auto;padding:clamp(1.15rem,4vw,3rem) clamp(1rem,4vw,2rem) 2.5rem}
+header{padding:1rem 0 1.6rem}.eyebrow{display:inline-block;background:#dbe9d6;color:#244738;padding:.26rem .75rem;border-radius:99rem;font-size:.875rem;font-weight:750}
+h1{font-size:clamp(2rem,6.1vw,3.8rem);letter-spacing:-.06em;line-height:1.12;margin:.65rem 0 .65rem}h2{font-size:1.3rem;line-height:1.3;margin:0 0 1rem;letter-spacing:-.035em}p{margin:.2rem 0}header p,.hint{color:var(--quiet)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;padding:clamp(1.06rem,3.5vw,1.55rem)}
+.base{margin-bottom:1rem}.grid,.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+label{display:block;font-weight:680;font-size:.94rem;margin-bottom:.4rem}.field{display:flex;align-items:center;gap:.3rem;background:#f8faf7;border:1px solid #aebfb0;border-radius:.7rem;padding-right:.85rem}.field:focus-within{outline:3px solid #367958;outline-offset:2px}
+input{width:100%;min-width:0;padding:.72rem .82rem;border:0;border-radius:inherit;background:transparent;color:inherit;font:700 1.12rem/1.4 system-ui;outline:0}
+input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #a13824}.unit{color:var(--quiet);font-weight:650;white-space:nowrap;font-size:.92rem}
+.result{margin-top:1rem;background:var(--leaf);color:#fff;border-radius:.88rem;padding:1rem 1.1rem;min-height:8.4rem}
+.resultLabel{color:#e0eddf;font-weight:680;font-size:.92rem}output{display:block;color:var(--accent);font-size:clamp(1.85rem,5vw,2.55rem);font-weight:790;line-height:1.18;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.detail{font-size:.9rem;color:#eef7ec;min-height:1.4rem;margin-top:.35rem}
+[hidden]{display:none!important}.error{margin-top:.7rem;color:#822c1e;font-size:.9rem}
+footer{margin-top:1.15rem;color:var(--quiet);font-size:.91rem}footer p{margin:.45rem 0}
+details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem}summary{cursor:pointer;font-weight:700;min-height:2rem}.formula{margin:.4rem 0}
+@media(max-width:39rem){.grid{grid-template-columns:minmax(0,1fr)}header{padding-bottom:1.2rem}}
+.brew-head,.record-entry{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start}.brew-head h2{margin-top:.25rem}
+.brew-head button{flex:none}.record-entry{align-items:end;justify-content:flex-start;margin-top:.8rem}
+#stages, #brewRows input, #conditions input, #records input{width:100%;background:#f8faf7;border:1px solid #aebfb0;border-radius:.65rem;color:var(--ink);padding:.65rem .72rem;font-size:1rem;line-height:1.35;min-height:2.75rem}
+#stages{margin-bottom:.45rem;padding-right:2rem}button{border:1px solid var(--leaf);background:var(--leaf);color:white;font:700 .88rem/1.25 system-ui;min-height:2.75rem;border-radius:.65rem;padding:.45rem .75rem;cursor:pointer}
+button.secondary{background:#edf5e9;color:var(--leaf);border-color:#a9bcac}button:focus-visible,#stages:focus-visible,#brewRows input:focus-visible,#conditions input:focus-visible,#records input:focus-visible{outline:3px solid #367958;outline-offset:2px}
+.stage{margin:.85rem 0 0;padding:.68rem .8rem .8rem;border:1px solid var(--line);border-radius:.75rem;min-width:0}.stage legend{font-weight:750;padding:0 .35rem}.stage-fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem}.stage-fields label{font-size:.875rem}.brew-note{margin:.6rem 0}.hint a{color:var(--leaf)}#brewAbv{font-size:clamp(1.35rem,4.25vw,2.3rem)}#brewTotals{margin-top:.55rem}#readingList{padding-left:1.35rem}#readingList button{margin-left:.6rem;min-height:2.2rem}
+#dilution{border:1px solid var(--line);border-radius:1.15rem;padding:1rem}#dilution>summary{font-size:1.15rem}#dilution .base{margin-top:.6rem}#dilution .detail{color:#eef7ec}
+@media(max-width:40rem){.stage-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-fields>div:first-child{grid-column:1/-1}.record-entry{align-items:stretch;flex-direction:column}.brew-head{align-items:flex-start}.brew-head button{font-size:.8rem}}
+</style>
+</head>
+<body><main>
+<header><span class="eyebrow">막걸리 배합 도구</span><h1>알코올 도수 계산기</h1><p>단양주부터 오양주까지, 단계별 배합과 발효일을 기록하고 도수를 확인하세요.</p></header>
+<section class="panel base" aria-labelledby="brewTitle">
+<div class="brew-head"><h2 id="brewTitle">발효 도수 계산</h2><button type="button" class="secondary" id="demo">연구 예시 불러오기</button></div>
+<label for="stages">빚는 방식</label>
+<select id="stages"><option value="1">단양주 · 1회 담금</option><option value="2">이양주 · 2회 담금</option><option value="3">삼양주 · 3회 담금</option><option value="4">사양주 · 4회 담금</option><option value="5">오양주 · 5회 담금</option></select>
+<p id="stageHint" class="hint"></p>
+<div id="brewRows"></div>
+<p class="hint brew-note">발효일은 단계마다 지난 일수예요. 예를 들어 밑술 2일, 덧술 5일이면 총 7일이에요.</p>
+<details id="conditions"><summary>발효 온도와 누룩 종류 <span class="hint">(선택)</span></summary>
+<div class="inputs">
+<div><label for="brewTemp">발효 온도 (°C)</label><input id="brewTemp" type="number" inputmode="decimal" step="any" min="0" max="60" placeholder="예: 25"></div>
+<div><label for="starter">누룩 이름</label><input id="starter" type="text" maxlength="80" placeholder="예: 사용한 누룩 제품명"></div>
+</div></details>
+<div class="result" id="brewResult"><div id="brewLabel" class="resultLabel">발효 도수 참고값</div><output id="brewAbv" aria-labelledby="brewLabel">—</output><p class="detail" id="brewDetail">배합을 입력하면 합계가 표시돼요.</p></div>
+<p class="hint" id="brewTotals" aria-live="polite"></p>
+<details id="records"><summary>내 배합의 실측 도수 기록</summary><p class="hint">같은 배합·온도·누룩으로 기록한 값만 사용해요. 두 실측일 사이는 직선으로 추정하고, 기록 범위를 벗어난 날짜는 추정하지 않아요. 기록은 이 브라우저에만 저장돼요.</p>
+<div class="record-entry"><div><label for="measured">현재 입력한 발효일의 실측 도수 (%)</label><input id="measured" type="number" inputmode="decimal" step="any" min="0" max="100" placeholder="예: 12"></div><button type="button" id="saveReading">실측 기록 저장</button></div>
+<p id="recordStatus" class="hint" role="status"></p><ul id="readingList"></ul>
+</details>
+<p class="brew-note hint">곡물·물·누룩 양과 날짜만으로 실제 도수를 알 수는 없어요. 제품 표시나 품질 판단에는 실측값을 사용하세요.</p>
+<p class="brew-note hint"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9816670/" target="_blank" rel="noopener noreferrer">연구 예시 출처: Wong 외, 막걸리 제조 방식 비교</a></p>
+</section>
+<details id="dilution"><summary>기존 기능: 물로 희석한 뒤의 도수 계산</summary><section class="panel base" aria-labelledby="baseTitle">
+<h2 id="baseTitle">희석 전 막걸리</h2>
+<div class="inputs">
+<div><label for="volume">막걸리 양</label><div class="field"><input id="volume" type="text" inputmode="decimal" value="1000" aria-describedby="baseError"><span class="unit" aria-hidden="true">mL</span></div></div>
+<div><label for="strength">현재 도수</label><div class="field"><input id="strength" type="text" inputmode="decimal" value="12" aria-describedby="baseError"><span class="unit" aria-hidden="true">%</span></div></div>
+</div>
+<p id="baseError" class="error" role="status" hidden></p>
+</section>
+<div class="grid">
+<section class="panel" aria-labelledby="afterTitle"><h2 id="afterTitle">물을 넣으면 몇 도?</h2>
+<label for="water">넣을 물의 양</label><div class="field"><input id="water" type="text" inputmode="decimal" value="500" aria-describedby="waterError"><span class="unit" aria-hidden="true">mL</span></div>
+<p id="waterError" class="error" role="status" hidden></p>
+<div class="result"><div id="afterLabel" class="resultLabel">희석 후 예상 도수</div><output id="after" for="volume strength water" aria-labelledby="afterLabel">8%</output><p class="detail" id="afterDetail">예상 완성량 1,500 mL</p></div>
+</section>
+<section class="panel" aria-labelledby="goalTitle"><h2 id="goalTitle">목표 도수에는 물이 얼마나?</h2>
+<label for="goal">목표 도수</label><div class="field"><input id="goal" type="text" inputmode="decimal" value="6" aria-describedby="goalError"><span class="unit" aria-hidden="true">%</span></div>
+<p id="goalError" class="error" role="status" hidden></p>
+<div class="result"><div id="addLabel" class="resultLabel">필요한 물의 양</div><output id="add" for="volume strength goal" aria-labelledby="addLabel">1,000 mL</output><p class="detail" id="addDetail">예상 완성량 2,000 mL</p></div>
+</section>
+</div>
+<footer><p>부피가 그대로 더해진다고 가정한 추정치예요. 발효로 생기는 도수나 실제 제품 도수를 측정하는 도구는 아니에요. 알코올이 든 막걸리를 물로 희석해도 0%가 되지는 않아요.</p>
+<details><summary>계산식 보기</summary><p class="formula">예상 도수 = 현재 도수 × 막걸리 양 ÷ (막걸리 양 + 물의 양)</p><p class="formula">필요한 물의 양 = 막걸리 양 × (현재 도수 ÷ 목표 도수 − 1)</p></details></footer></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const format = new Intl.NumberFormat('ko-KR', {maximumFractionDigits:2});
+const pct = n => (n > 0 && n < 0.005 ? '0.005% 미만' : format.format(n) + '%');
+const ml = n => (n > 0 && n < 0.005 ? '0.005 mL 미만' : format.format(n) + ' mL');
+function read(id,min,max,strict=false) {
+  const s = $(id).value.trim().replace(/,/g,'');
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) return null;
+  const n = Number(s);
+  return Number.isFinite(n) && (strict ? n > min : n >= min) && n <= max ? n : null;
+}
+function invalid(id,flag){$(id).setAttribute('aria-invalid',String(flag));}
+function showError(id,message){$(id).textContent=message;$(id).hidden=!message;}
+function fill(id,result,detail){$(id).textContent=result;$(id+'Detail').textContent=detail;}
+function calculate(){
+  const v=read('volume',0,1e9,true), a=read('strength',0,100), w=read('water',0,1e12), t=read('goal',0,100);
+  invalid('volume',v===null); invalid('strength',a===null); invalid('water',w===null);
+  showError('baseError',v===null?'막걸리 양을 0 초과 10억 mL 이하로 입력해 주세요.':a===null?'현재 도수를 0~100% 사이로 입력해 주세요.':'');
+  showError('waterError',w===null?'물의 양을 0~1조 mL 사이로 입력해 주세요.':'');
+  if (v!==null && a!==null && w!==null) fill('after',pct(a*(v/(v+w))),'예상 완성량 '+ml(v+w));
+  else fill('after','—','');
+  let error=t===null?'목표 도수를 0~100% 사이로 입력해 주세요.':'';
+  if (!error && a!==null && t>a) error='물을 넣어서는 현재 도수보다 높일 수 없어요.';
+  if (!error && a!==null && a>0 && t===0) error='물로 희석해도 0%에는 도달할 수 없어요.';
+  const add=!error && v!==null && a!==null ? (t===a ? 0 : v*((a-t)/t)) : null;
+  if (add!==null && (!Number.isFinite(add) || add>1e12)) error='필요한 물이 계산 범위를 넘어요. 목표 도수를 높여 주세요.';
+  invalid('goal',Boolean(error)); showError('goalError',error);
+  if (add!==null && !error) fill('add',ml(add),'예상 완성량 '+ml(v+add));
+  else fill('add','—','');
+}
+for (const id of ['volume','strength','water','goal']) $(id).addEventListener('input',calculate);
+calculate();
+
+const ABV_KEY='makgeolli-abv-readings-v1';
+const count=$('stages'), rows=$('brewRows'), totalNode=$('brewTotals'), list=$('readingList');
+let history={};
+try { history=JSON.parse(localStorage.getItem(ABV_KEY)||'{}')||{}; if(Array.isArray(history)||typeof history!=='object') history={}; } catch {}
+const draft=[{grain:'쌀',grainG:'500',water:'',nuruk:'',days:''}];
+const specs=[['grain','곡물 이름','text','',''],['grainG','마른 곡물 (g)','number','0','100000000'],['water','넣은 물 (mL)','number','0','100000000'],['nuruk','넣은 누룩 (g)','number','0','100000000'],['days','발효일 (일)','number','0','365']];
+function n(s,min,max){if(s===undefined||String(s).trim()==='')return null;const v=Number(s);return Number.isFinite(v)&&v>=min&&v<=max?v:null;}
+function normalizeStage(d,i){
+ const grain=(d.grain||'').trim().replace(/\s+/g,' ');
+ const grainG=n(d.grainG,0,1e8),water=n(d.water,0,1e8),nuruk=n(d.nuruk,0,1e8),days=n(d.days,0,365);
+ return [grainG,water,nuruk,days].includes(null) || (grainG>0&&!grain) || (i===0&&grainG===0) ? null : {grain:grainG>0?grain:'',grainG,water,nuruk,days};
+}
+function pickReading(readings,day){
+ const exact=readings.find(r=>r.day===day);
+ if(exact)return {value:exact.abv,exact:true};
+ const left=[...readings].reverse().find(r=>r.day<day),right=readings.find(r=>r.day>day);
+ if(!left||!right)return null;
+ return {value:left.abv+(right.abv-left.abv)*(day-left.day)/(right.day-left.day),exact:false,from:left.day,to:right.day};
+}
+function setStages(){
+ rows.replaceChildren();
+ const size=Number(count.value);
+ for(let i=0;i<size;i++){
+  const stageName=i===0?'밑술':'덧술 '+i+'차';
+  if(!draft[i])draft[i]={grain:'쌀',grainG:'',water:'',nuruk:'',days:''};
+  const fs=document.createElement('fieldset');fs.className='stage';
+  const legend=document.createElement('legend');legend.textContent=stageName;fs.append(legend);
+  const container=document.createElement('div');container.className='stage-fields';
+  for(const [key,label,type,min,max] of specs){
+   const cell=document.createElement('div'),lab=document.createElement('label'),inp=document.createElement('input');
+   inp.id='stage-'+i+'-'+key;lab.htmlFor=inp.id;lab.textContent=label;
+   inp.setAttribute('aria-label',stageName+' '+label);inp.type=type;inp.value=draft[i][key]??'';
+   if(type==='number'){inp.min=min;inp.max=max;inp.step='any';inp.inputMode='decimal';inp.placeholder='0';}else inp.maxLength=40;
+   inp.addEventListener('input',()=>{draft[i][key]=inp.value;renderBrew();});
+   cell.append(lab,inp);container.append(cell);
+  }
+  fs.append(container);rows.append(fs);
+ }
+ $('stageHint').textContent=size===1?'밑술 한 번만 담가요. 덧술은 없어요.':'밑술 1회 + 덧술 '+(size-1)+'회';
+ renderBrew();
+}
+function brewState(){
+ const data=draft.slice(0,Number(count.value)).map(normalizeStage);
+ if(data.some(s=>s===null))return null;
+ const sum=data.reduce((a,s)=>({grainG:a.grainG+s.grainG,water:a.water+s.water,nuruk:a.nuruk+s.nuruk,days:a.days+s.days}),{grainG:0,water:0,nuruk:0,days:0});
+ sum.days=Math.round(sum.days*1e6)/1e6;
+ const temp=$('brewTemp').value===''?null:n($('brewTemp').value,0,60);
+ const starter=$('starter').value.trim().replace(/\s+/g,' ');
+ const key=JSON.stringify([data.map((s,i)=>[s.grain.toLowerCase(),s.grainG,s.water,s.nuruk,i===data.length-1?null:s.days]),temp,starter.toLowerCase()]);
+ return {data,sum,key,temp,starter};
+}
+function storeReadings(){
+ try{localStorage.setItem(ABV_KEY,JSON.stringify(history));return true;}catch{return false;}
+}
+function recordStatus(msg){$('recordStatus').textContent=msg;}
+function renderBrew(){
+ const s=brewState();list.replaceChildren();
+ if(!s){totalNode.textContent='마른 곡물·물·누룩·발효일을 단계마다 입력하세요. 넣지 않은 재료는 0으로 입력해 주세요.';$('brewAbv').textContent='—';$('brewDetail').textContent='배합을 모두 입력하면 합계가 표시돼요.';return;}
+ const {data,sum,key,temp,starter}=s;
+ totalNode.textContent='합계: 곡물 '+format.format(sum.grainG)+' g · 물 '+ml(sum.water)+' · 누룩 '+format.format(sum.nuruk)+' g · 발효 '+format.format(sum.days)+'일';
+ const readings=Array.isArray(history[key])?history[key]:[];
+ const found=pickReading(readings,sum.days);
+ let phrase='—',detail=readings.length?'이 날짜는 실측 기록의 범위 밖이에요.':'이 배합의 예상값을 보려면 같은 조건에서 두 날짜의 실측 도수를 기록해 주세요.';
+ if(found){phrase=found.exact?pct(found.value):'약 '+pct(found.value); detail=found.exact?'이 배합과 발효일에 저장한 실측 도수예요.':'이 배합의 '+format.format(found.from)+'일과 '+format.format(found.to)+'일 실측값 사이를 추정했어요.';}
+ else if(data.length===1&&sum.days===7&&data[0].grain==='찹쌀'&&temp===25&&starter==='연구용 분쇄 누룩'&&sum.water/sum.grainG===1.5&&sum.nuruk/sum.grainG===0.25){phrase='연구 실측 13.0%';detail='논문 실험의 7일차 결과예요. 표시한 500 g 배합은 연구 배합을 비율로 환산한 것이며, 내 술의 예상 도수는 아니에요.';}
+ $('brewAbv').textContent=phrase;$('brewDetail').textContent=detail;
+ for(const r of readings){
+  const li=document.createElement('li'),b=document.createElement('button');li.textContent=format.format(r.day)+'일 · '+pct(r.abv)+' ';
+  b.type='button';b.className='secondary';b.textContent='삭제';b.setAttribute('aria-label',format.format(r.day)+'일 실측 기록 삭제');
+  b.addEventListener('click',()=>{history[key]=readings.filter(x=>x.day!==r.day);const saved=storeReadings();renderBrew();recordStatus(saved?'기록을 지웠어요.':'이 화면에서만 지웠어요. 브라우저에 저장할 수 없어요.');});
+  li.append(b);list.append(li);
+ }
+}
+count.addEventListener('change',()=>{recordStatus('');setStages();});
+for(const id of ['brewTemp','starter'])$(id).addEventListener('input',()=>{recordStatus('');renderBrew();});
+$('demo').addEventListener('click',()=>{
+ count.value='1';draft[0]={grain:'찹쌀',grainG:'500',water:'750',nuruk:'125',days:'7'};
+ $('brewTemp').value='25';$('starter').value='연구용 분쇄 누룩';recordStatus('');setStages();
+});
+$('saveReading').addEventListener('click',()=>{
+ const s=brewState(),abv=n($('measured').value,0,100);
+ if(!s){recordStatus('먼저 각 단계의 배합과 발효일을 모두 입력해 주세요.');return;}
+ if(abv===null){recordStatus('실측 도수를 0~100% 사이로 입력해 주세요.');return;}
+ const prior=Array.isArray(history[s.key])?history[s.key]:[];
+ history[s.key]=[...prior.filter(r=>r.day!==s.sum.days),{day:s.sum.days,abv}].sort((a,b)=>a.day-b.day);
+ const saved=storeReadings();$('measured').value='';renderBrew();
+ recordStatus(saved?'실측 기록을 저장했어요.':'브라우저에 저장할 수 없어 이 화면에만 보관했어요.');
+});
+setStages();
+
+</script>
+</body></html>
